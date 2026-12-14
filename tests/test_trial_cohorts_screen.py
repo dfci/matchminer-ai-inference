@@ -196,6 +196,20 @@ def test_screen_cancer_treatment_trials_lightweight_integration(monkeypatch):
     assert response_format["json_schema"]["schema"] == JSON_SCHEMA
 
 
+def test_screen_cancer_treatment_trials_reads_prompt_from_config(monkeypatch, tmp_path):
+    """Use the screen prompt named in the config's trial prompt_files."""
+    backend = _mock_backend(monkeypatch, {"Drug A": [YES]})
+    prompt = tmp_path / "screen.txt"
+    prompt.write_text('Custom prompt. {{"a": 1}}\n{trial_text}\n', encoding="utf-8")
+    config = _remote_config()
+    config.trial["prompt_files"]["screen"] = str(prompt)
+
+    screen_cancer_treatment_trials(_trials((1, "Drug A")), config=config)
+
+    prompts, _llm_config = backend.calls[0]
+    assert prompts[0].messages[0]["content"] == 'Custom prompt. {"a": 1}\nDrug A'
+
+
 def test_screen_cancer_treatment_trials_retries_invalid_answers(monkeypatch, caplog):
     """Retry invalid, cut-off and failed answers; leave out trials that never pass."""
     backend = _mock_backend(

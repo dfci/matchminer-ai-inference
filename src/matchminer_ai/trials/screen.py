@@ -22,7 +22,6 @@ from ._cohort_common import (
 logger = logging.getLogger(__name__)
 
 FUNCTION_NAME = "screen_cancer_treatment_trials"
-PROMPT_FILE = "trials/screen.txt"
 RESPONSE_NAME = "trial_cohorts_screen"
 JSON_SCHEMA: dict[str, Any] = {
     "type": "object",
@@ -33,10 +32,8 @@ JSON_SCHEMA: dict[str, Any] = {
 
 
 def _load_prompt_template(filename: str) -> str:
-    """Load a bundled prompt template, dropping only its final newline."""
-    prompt_path = resources.files("matchminer_ai.prompts").joinpath(
-        *filename.split("/")
-    )
+    """Load a prompt template, dropping only its final newline."""
+    prompt_path = resources.files("matchminer_ai.prompts").joinpath(filename)
     return prompt_path.read_text(encoding="utf-8").removesuffix("\n")
 
 
@@ -154,7 +151,7 @@ def screen_cancer_treatment_trials(
     frame = _validate_trials(trials)
 
     # Build one prompt per trial: the screening question with the trial's text.
-    template = _load_prompt_template(PROMPT_FILE)
+    template = _load_prompt_template(resolved.trial["prompt_files"]["screen"])
     requests = {
         position: _build_messages(template, text)
         for position, text in enumerate(frame["trial_text"])
