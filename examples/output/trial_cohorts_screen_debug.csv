@@ -1,0 +1,166 @@
+trial_id,cancer_treatment_trial_pass,cancer_treatment_trial_reasoning_text
+NCT03319901,True,"*   Title: ""A Phase Ib Study of the Combination of Venetoclax With Chemotherapy as Frontline Therapy in Older Patients and Patients With Relapsed/Refractory Acute Lymphoblastic Leukemia""
+    *   Brief Summary: Investigating ""Venetoclax and a chemotherapy regimen as a possible treatment for Acute Lymphoblastic Leukemia"".
+    *   Drugs involved: Venetoclax, Standard Chemotherapy (cyclophosphamide, vincristine, doxorubicin, dexamethasone, methotrexate, 6-mercaptopurine, etoposide, and cytarabine).
+    *   Eligibility Criteria:
+        *   Inclusion: Untreated acute lymphoblastic leukemia (ALL) or relapsed/refractory ALL.
+        *   Exclusion: Ph-positive ALL, etc.
+
+    *   The study evaluates a combination of an anti-cancer drug (Venetoclax) and standard chemotherapy for patients with Acute Lymphoblastic Leukemia (a type of cancer).
+    *   The goal is to test it as a treatment strategy (frontline therapy or for relapsed/refractory disease).
+    *   This fits the definition of ""treatments intended to kill, reduce, or control cancer"".
+    *   Participants have cancer (ALL).
+    *   The phase (Phase Ib) usually focuses on safety and dose-finding, but the prompt explicitly states that studies with PK, PD, safety, tolerability, or dose-finding endpoints count if they evaluate an anti-cancer drug in people with cancer.
+
+    *   Does it evaluate a direct anti-cancer treatment strategy? Yes.
+    *   Are participants cancer patients? Yes.
+    *   Is the intervention aimed at treating the cancer? Yes."
+NCT04792489,True,"*   Title: ""A Multi-center Single Arm Phase II Study to Evaluate the Safety and Efficacy of Genetically Engineered Autologous Cells Expressing Anti-CD20 and Anti-CD19 Specific Chimeric Antigen Receptor in Subjects With Relapsed and/or Refractory Diffuse Large B Cell Lymphoma""
+    *   Brief summary: Evaluating efficacy, safety, and pharmacokinetics of zamtocabtagene autoleucel (MB-CART2019.1) in patients with relapsed and/or refractory DLBCL, PCNSL, SCNSL, MCL, and RT.
+    *   Intervention: Zamtocabtagene autoleucel (MB-CART2019.1), which is a genetically engineered autologous cell therapy (CAR-T cells expressing anti-CD20 and anti-CD19).
+    *   Participants: Patients with B-cell non-Hodgkin's lymphoma (DLBCL, PCNSL, SCNSL, MCL, RT).
+
+    *   Is it evaluating a treatment intended to kill, reduce, or control cancer? Yes, CAR-T cell therapy is an immunotherapy/cellular therapy used to treat lymphoma.
+    *   Do participants have cancer? Yes (DLBCL, etc.).
+    *   Is it a pharmacokinetic study in healthy volunteers? No, it's in patients with cancer.
+    *   Does it evaluate a direct anti-cancer treatment strategy? Yes, it evaluates the safety and efficacy of a CAR-T therapy.
+
+    *   The trial evaluates a cellular therapy (anti-CD20 and anti-CD19 CAR-T cells) for patients with various types of B-cell lymphoma. This fits the definition of a cancer treatment trial."
+NCT06234423,True,"*   Title: ""A Phase 1, First-in-Human Study of CUSP06, a Cadherin-6 (CDH6)-Directed Antibody-Drug Conjugate, in Patients With Platinum-Refractory/Resistant Ovarian Cancer and Other Advanced Solid Tumors""
+    *   Brief Summary: Evaluate safety, tolerability, pharmacokinetics, and efficacy of CUSP06 in patients with platinum-refractory/resistant ovarian cancer and other advanced solid tumors.
+    *   Intervention: CUSP06, which is a ""Cadherin-6 (CDH6)-Directed Antibody-Drug Conjugate"" (ADC). ADCs are designed to deliver cytotoxic drugs directly to cancer cells to kill them.
+    *   Participants: Patients with ""platinum-refractory/resistant ovarian cancer and other advanced solid tumors."" These participants have cancer.
+    *   Study Type: Phase 1, first-in-human. Outcomes include safety, PK, and efficacy.
+
+    *   The trial evaluates an anti-cancer drug (CUSP06, an ADC) intended to treat advanced solid tumors (including ovarian cancer).
+    *   The participants have established cancer.
+    *   Even though it's a Phase 1 study focusing on safety and PK, the instructions state that ""Anti-cancer treatment studies in people with cancer count even when their only outcomes are pharmacokinetic (PK), pharmacodynamic (PD), safety, tolerability, dose-finding..."".
+    *   This fits the definition of a cancer treatment trial (""treatments intended to kill, reduce, or control cancer: anti-cancer drugs, therapeutic biologics..."").
+
+    *   Is it a diagnostic imaging study? No.
+    *   Is it supportive care? No.
+    *   Is it primary prevention? No.
+    *   Are the participants healthy volunteers? No.
+
+The trial evaluates a direct anti-cancer treatment strategy (an ADC) in patients with cancer."
+NCT05608252,True,"*   Title: ""A Single Arm Phase 1/2 Trial of Abemaciclib + VS-6766 + Fulvestrant in Metastatic HR+/HER2- Breast Cancer""
+    *   Brief summary: Evaluates the safety and effectiveness of VS-6766 in combination with abemaciclib and fulvestrant in HR+/HER2-negative breast cancer.
+    *   Interventions: VS-6766, Abemaciclib, and Fulvestrant.
+    *   Participants: Patients with histologically or cytologically confirmed hormone receptor positive (HR+), HER2 negative metastatic or locally recurrent unresectable invasive breast cancer.
+
+    *   Abemaciclib is a CDK4/6 inhibitor (known anti-cancer drug).
+    *   Fulvestrant is an endocrine therapy (known anti-cancer drug).
+    *   VS-6766 is being evaluated as part of this combination.
+    *   The study target is ""Metastatic HR+/HER2- Breast Cancer"".
+
+    *   Does it evaluate a treatment intended to kill, reduce, or control cancer? Yes. It uses a combination of drugs (Abemaciclib + VS-6766 + Fulvestrant) to treat metastatic breast cancer.
+    *   Do the participants have cancer? Yes (Metastatic HR+/HER2- Breast Cancer).
+    *   Is it a pharmacokinetic (PK), pharmacodynamic (PD), safety, or dose-finding study in cancer patients? Yes (Phase 1/2 trial evaluating safety and effectiveness). The instructions explicitly state that these types of studies count if they are anti-cancer treatment studies in people with cancer.
+
+    *   The trial evaluates a direct anti-cancer treatment strategy (combination therapy for metastatic breast cancer)."
+NCT04644211,True,"*   Trial Title: ""A Phase 2 Study Of Ruxolitinib In Low-Risk Essential Thrombocythemia And Polycythemia Vera With Significant Symptom Burden""
+    *   Brief Summary: Evaluates if ruxolitinib is effective in reducing symptoms caused by low-risk essential thrombocythemia (ET) and polycythemia vera (PV).
+    *   Study Drug: Ruxolitinib.
+    *   Conditions: Essential Thrombocythemia (ET) and Polycythemia Vera (PV). These are myeloproliferative neoplasms (MPNs), which are types of blood cancers (though often slow-growing/low-risk).
+    *   Eligibility criteria mention diagnosis by WHO 2016 diagnostic criteria, IPSET criteria for ET, and NCCN guidelines for PV.
+
+    *   Ruxolitinib is a JAK1/JAK2 inhibitor. It is an FDA-approved drug used to treat myelofibrosis, polycythemia vera, and graft-versus-host disease.
+    *   In the context of MPNs (like ET and PV), it's used to control cell proliferation and manage symptoms.
+
+    *   ""Answer 'yes' for trials evaluating treatments intended to kill, reduce, or control cancer: anti-cancer drugs...""
+    *   ""...including... maintenance treatment... measurable or currently active disease is not required.""
+    *   ""Anti-cancer treatment studies in people with cancer count even when their only outcomes are pharmacokinetic (PK), pharmacodynamic (PD), safety, tolerability, dose-finding, feasibility, target engagement, or other biomarker or surrogate endpoints...""
+    *   ""Answer 'no' for... trials of supportive care, symptom management... or conditions other than cancer.""
+
+    *   The trial focuses on ""reducing the symptoms caused by low-risk essential thrombocythemia (ET) and polycythemia vera (PV).""
+    *   Wait, the summary says ""reducing the symptoms"". Is this ""symptom management"" (which should be ""no"") or is Ruxolitinib an ""anti-cancer drug"" (which should be ""yes"")?
+    *   Ruxolitinib controls the underlying neoplastic process (it's a kinase inhibitor that targets the JAK-STAT pathway, which is overactive in these cancers). Even if the *goal* measured in this specific study is symptom reduction, the *intervention* is an anti-cancer drug.
+    *   Looking at the prompt: ""classify the intervention being studied, not merely the participants' cancer diagnosis or their background therapy.""
+    *   Is ruxolitinib an anti-cancer drug? Yes.
+    *   Are ET and PV cancers? Yes (they are myeloproliferative neoplasms).
+    *   Does treating them with a JAK inhibitor count as controlling the cancer? Yes.
+    *   Comparing ""symptom management"" vs ""anti-cancer treatment"": Supportive care usually refers to things like anti-emetics for chemo-induced nausea, pain relief (morphine), or growth factors (G-CSF). Ruxolitinib treats the disease itself (by inhibiting the JAK pathway) to achieve its effects, even if those effects are manifested as symptom improvement.
+
+    *   Intervention: Ruxolitinib (Anti-cancer drug/JAK inhibitor).
+    *   Condition: ET and PV (Cancers/Myeloproliferative Neoplasms).
+    *   Goal: Reduce symptoms (result of controlling the disease).
+    *   Verdict: This qualifies as a cancer treatment trial because the drug is an anti-cancer medication targeting the malignancy's drivers."
+NCT06318871,True,"*   Title: ""A Phase 0 Pilot Study of Memory-like Natural Killer (NK) Cell Immune Therapy in Patients With Renal Cell Carcinoma or Urothelial Carcinoma""
+    *   Brief Summary: Establish safety and explore effectiveness of infusing cytokine-induced memory-like (CIML) NK cells combined with low dose IL-2 in patients with advanced clear cell renal cell carcinoma and urothelial carcinoma.
+    *   Interventions: CIML NK cell therapy and IL-2.
+    *   Population: Patients with advanced/metastatic renal cell carcinoma (RCC) or urothelial carcinoma (UC).
+    *   Goal: Safety and effectiveness (treatment for cancer).
+
+    *   The study evaluates an immunotherapy (CIML NK cell therapy + IL-2).
+    *   The target population has cancer (RCC, UC).
+    *   The intent is to treat the cancer (""identify and treat curtained advanced cancers"").
+    *   Phase 0 studies focus on safety, PK, PD, etc., but according to the instructions: ""Anti-cancer treatment studies in people with cancer count even when their only outcomes are pharmacokinetic (PK), pharmacodynamic (PD), safety, tolerability, dose-finding, feasibility..."".
+
+    *   Is it evaluating a treatment intended to kill, reduce, or control cancer? Yes (Immunotherapy).
+    *   Do participants have cancer? Yes (Advanced RCC/UC).
+    *   Is it a diagnostic study or supportive care? No."
+NCT05785741,True,"*   Title: ""A Phase 1/2a, Multicenter, Open-Label, First in Human Study to Assess the Safety, Tolerability, Pharmacokinetics, and Preliminary Antitumor Activity of DB-1310 in Subjects With Advanced/Metastatic Solid Tumors""
+    *   Brief summary: ""This is a dose-escalation and dose-expansion Phase 1/2a trial to evaluate the safety and tolerability of DB-1310 in subjects with advanced solid tumors.""
+    *   Inclusion Criteria:
+        *   Adults.
+        *   Relapsed or progressed on standard systemic treatments for advanced/unresectable or metastatic disease.
+        *   Measurable lesion (RECIST 1.1).
+        *   Life expectancy >= 3 months.
+        *   ECOG PS 0-1.
+        *   LVEF >= 50%.
+        *   Willing to provide tumor samples for HER3 level measurement.
+    *   Exclusion Criteria:
+        *   Prior treatment with HER3 targeted therapy.
+        *   Prior treatment with antibody drug conjugate (ADC) with topoisomerase I inhibitor (with specific exceptions).
+        *   Cardiac issues (CHF, MI, etc.).
+        *   Pulmonary issues (ILD/pneumonitis).
+
+    *   Intervention: DB-1310.
+    *   Indication: Advanced/metastatic solid tumors.
+    *   Goal: Assess safety, tolerability, pharmacokinetics, and ""preliminary antitumor activity"".
+    *   The description indicates that DB-1310 is being tested as an antitumor agent (specifically mentioning HER3 levels and ADCs in exclusion criteria, suggesting DB-1310 is likely an anti-HER3 ADC).
+    *   The participants are people with established cancer (advanced/metastatic solid tumors).
+    *   The study endpoints include safety, PK, and preliminary antitumor activity. Even if it were only safety/PK, the rules state that anti-cancer treatment studies count even if their only outcomes are PK, PD, safety, etc., provided the intervention is intended to treat the cancer and the patients have cancer.
+
+    *   Evaluating treatment intended to kill, reduce, or control cancer? Yes (antitumor activity of DB-1310).
+    *   Participants have cancer? Yes (advanced/metastatic solid tumors).
+    *   Is it a pharmacokinetic/biosimilar study in healthy volunteers? No, participants have cancer.
+    *   Is it merely supportive care, imaging, or primary prevention? No."
+NCT06127407,True,"*   Title: ""A Phase 3, Multicenter, Double-blind, Randomized, Placebo-controlled Study of Ivosidenib in Participants... With Locally Advanced or Metastatic Conventional Chondrosarcoma With an IDH1 Mutation...""
+    *   Intervention: Ivosidenib (500mg once daily) vs. placebo.
+    *   Participants: Adults with locally advanced or metastatic conventional chondrosarcoma (Grades 1, 2, or 3), IDH1 mutation positive, not eligible for curative resection.
+    *   Goal/Endpoints: Primary endpoint is progression-free survival (PFS). Secondary endpoints include PFS in all participants and overall survival (OS).
+    *   Ivosidenib is an IDH1 inhibitor (implied by the mention of IDH1 mutation and IDH1 inhibitor exclusion criteria).
+
+    *   Does it evaluate a cancer treatment? Yes. Ivosidenib is an anti-cancer drug being used to treat chondrosarcoma.
+    *   Is the purpose to kill, reduce, or control cancer? Yes (endpoints are PFS and OS).
+    *   Do participants have cancer? Yes (conventional chondrosarcoma).
+    *   Is it more than just diagnostics/supportive care/primary prevention? Yes, it's a drug trial for active disease.
+
+    *   The study evaluates a direct anti-cancer treatment strategy (ivosidenib)."
+NCT05734105,True,"*   Title: ""An International, Phase 3, Randomized, Multicenter, Open-label Study of Ripretinib vs Sunitinib in Patients With Advanced GIST With KIT Exon 11 and Co-occurring KIT Exons 17 and/or 18 Mutations Who Were Previously Treated With Imatinib""
+    *   Brief Summary: Compares ripretinib to sunitinib in participants with Gastrointestinal Stromal Tumor (GIST) who progressed on imatinib.
+    *   Eligibility Criteria: Participants must have advanced GIST, specific KIT mutations, and radiologic progression on imatinib.
+
+    *   Intervention 1: Ripretinib (an anti-cancer drug/kinase inhibitor).
+    *   Intervention 2: Sunitinib (an anti-cancer drug/kinase inhibitor).
+    *   Participants: People with advanced GIST (a type of cancer).
+    *   Purpose: Compare the efficacy of two treatments intended to control/treat advanced cancer (GIST).
+
+    *   Does it evaluate a treatment intended to kill, reduce, or control cancer? Yes (ripretinib and sunitinib are targeted therapies for GIST).
+    *   Do the participants have cancer? Yes (advanced GIST).
+    *   Is it a diagnostic or supportive care study only? No, it's comparing two therapeutic agents.
+    *   Does it fit the criteria for ""yes""? Yes."
+NCT05538130,True,"*   Title: A PHASE 1A/B OPEN-LABEL MASTER STUDY OF PF-07799544 AS A SINGLE-AGENT AND IN COMBINATION WITH OTHER TARGETED AGENTS IN PARTICIPANTS WITH ADVANCED SOLID TUMORS.
+    *   Brief Summary: The study investigates the safety and effects of PF-07799544 (a study medicine) as a single agent and in combination with other medicines (e.g., encorafenib, PF-07799933) in people with advanced solid tumors.
+    *   Inclusion Criteria: Participants must have an advanced/metastatic solid tumor, melanoma, or BRAF mutations.
+
+    *   The study evaluates PF-07799544 and potentially other targeted agents (encorafenib, PF-07799933).
+    *   These are intended for participants with advanced solid tumors.
+    *   The goal is to learn ""safety and effects"" (typical Phase 1 trial endpoints).
+    *   PF-07799544 and encorafenib are anti-cancer drugs (targeted therapy).
+
+    *   Does it evaluate a cancer treatment? Yes. It tests anti-cancer drugs (PF-07799544, etc.) in patients with cancer (advanced solid tumors).
+    *   Is it just PK/PD or safety? Even if it is, the instructions state: ""Anti-cancer treatment studies in people with cancer count even when their only outcomes are pharmacokinetic (PK), pharmacodynamic (PD), safety, tolerability, dose-finding..."".
+    *   Are the participants cancer patients? Yes.
+    *   Is the intervention meant to kill, reduce, or control cancer? Yes, targeted agents for solid tumors are used for this purpose."
