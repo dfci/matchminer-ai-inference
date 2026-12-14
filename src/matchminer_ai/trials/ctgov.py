@@ -25,19 +25,20 @@ def trial_text_from_ctgov(trials: pd.DataFrame) -> pd.DataFrame:
     """
     Build each trial's document from its ClinicalTrials.gov listing columns.
 
-    The cohort functions (``screen_cancer_treatment_trials`` and
-    ``extract_trial_cohorts``) take one free-text document per trial in
-    ``trial_text``. This helper builds that document from a listing's title,
-    brief summary and eligibility criteria, in the layout the cohort prompts
-    were written for::
+    The cohort functions, such as ``screen_cancer_treatment_trials``, take one
+    free-text document per trial in ``trial_text``. This helper builds that
+    document from a listing's title, brief summary and eligibility criteria, in
+    the layout the cohort prompts were written for:
 
-        Title: <trial_title>
+    ```text
+    Title: <trial_title>
 
-        Brief summary:
-        <brief_summary>
+    Brief summary:
+    <brief_summary>
 
-        Eligibility criteria:
-        <eligibility_criteria>
+    Eligibility criteria:
+    <eligibility_criteria>
+    ```
 
     Each value is stripped of surrounding whitespace; a missing value becomes an
     empty section.
