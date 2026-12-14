@@ -11,7 +11,7 @@ import re
 from collections.abc import Callable, Hashable
 from copy import deepcopy
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, TypeVar
 
 from matchminer_ai.llm.backends import build_llm_runtime_config, get_llm_backend
 from matchminer_ai.llm.prompt_rendering import build_prompt_list
@@ -107,22 +107,25 @@ class StepResult:
     attempts: int
 
 
+Key = TypeVar("Key", bound=Hashable)
+
+
 def run_step(
-    requests: dict[Hashable, list[dict[str, str]]],
+    requests: dict[Key, list[dict[str, str]]],
     parse: Callable[[str, str], Any],
     *,
     config: MMAIConfig,
     runtime: dict[str, Any],
     retry_note: str,
     max_attempts: int = MAX_ATTEMPTS,
-) -> tuple[dict[Hashable, StepResult], dict[str, Any]]:
+) -> tuple[dict[Key, StepResult], dict[str, Any]]:
     """Send each request, retrying answers that ``parse`` rejects with ``ValueError``.
 
     Requests go out in rounds: all first attempts, then the retries of the failed
     ones. A retry sends the original messages plus ``retry_note`` filled with the
     error. Returns a result per request key and the backend's model metadata.
     """
-    results: dict[Hashable, StepResult] = {}
+    results: dict[Key, StepResult] = {}
     model_metadata: dict[str, Any] = {}
     if not requests:
         return results, model_metadata

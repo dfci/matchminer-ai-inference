@@ -160,4 +160,8 @@ def summarize_trials(
     return result
 
 
-__all__ = ["screen_cancer_treatment_trials", "summarize_trials", "trial_text_from_ctgov"]
+__all__ = [
+    "screen_cancer_treatment_trials",
+    "summarize_trials",
+    "trial_text_from_ctgov",
+]

@@ -83,7 +83,7 @@ def parse_screen(text: str, finish_reason: str = "stop") -> str:
     ]
     if value not in ("yes", "no"):
         raise ValueError('cancer_treatment_trial must be the string "yes" or "no"')
-    return value
+    return str(value)
 
 
 def screen_cancer_treatment_trials(
