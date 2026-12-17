@@ -47,6 +47,7 @@ trial:
   prompt_files:
     primer: trial.user.primer.txt
     question: trial.user.question.txt
+    screen: trials/screen.txt
   boilerplate_marker: Boilerplate exclusions
 patient:
   reasoning_parser: auto

@@ -1,4 +1,4 @@
-"""Trial summarization APIs."""
+"""Trial summarization and trial cohort APIs."""
 
 from __future__ import annotations
 
@@ -8,6 +8,9 @@ from typing import TYPE_CHECKING
 from matchminer_ai._metadata import package_metadata
 from matchminer_ai.config import MMAIConfig, config_snapshot
 from matchminer_ai.llm.backends import remote_enabled
+
+from .ctgov import trial_text_from_ctgov
+from .screen import screen_cancer_treatment_trials
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -157,4 +160,8 @@ def summarize_trials(
     return result
 
 
-__all__ = ["summarize_trials"]
+__all__ = [
+    "screen_cancer_treatment_trials",
+    "summarize_trials",
+    "trial_text_from_ctgov",
+]

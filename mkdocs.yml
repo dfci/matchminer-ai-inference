@@ -29,6 +29,7 @@ nav:
   - Package API:
       - Config Loading: api/config.md
       - Trial Summarization: api/trials.md
+      - Trial Cohorts: api/trial-cohorts.md
       - Patient Summarization: api/patients.md
       - Embedding: api/embedding.md
       - Candidate Matching: api/candidate-matching.md

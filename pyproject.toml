@@ -76,7 +76,7 @@ package-dir = {"" = "src"}
 where = ["src"]
 
 [tool.setuptools.package-data]
-matchminer_ai = ["presets/*.yaml", "prompts/*.txt"]
+matchminer_ai = ["presets/*.yaml", "prompts/**/*.txt"]
 
 [tool.pytest.ini_options]
 addopts = "-q"
