@@ -210,6 +210,19 @@ def test_screen_cancer_treatment_trials_reads_prompt_from_config(monkeypatch, tm
     assert prompts[0].messages[0]["content"] == 'Custom prompt. {"a": 1}\nDrug A'
 
 
+@pytest.mark.parametrize("remove", ["screen", "prompt_files"])
+def test_screen_cancer_treatment_trials_requires_screen_prompt_in_config(remove):
+    """Name the missing config key when there's no screen prompt."""
+    config = _remote_config()
+    if remove == "screen":
+        del config.trial["prompt_files"]["screen"]
+    else:
+        del config.trial["prompt_files"]
+
+    with pytest.raises(ValueError, match=r"trial\.prompt_files\.screen"):
+        screen_cancer_treatment_trials(_trials((1, "Drug A")), config=config)
+
+
 def test_screen_cancer_treatment_trials_retries_invalid_answers(monkeypatch, caplog):
     """Retry invalid, cut-off and failed answers; leave out trials that never pass."""
     backend = _mock_backend(

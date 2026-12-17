@@ -141,17 +141,25 @@ def screen_cancer_treatment_trials(
     Raises
     ------
     ValueError
-        If a column is missing, a ``trial_id`` is missing or duplicated, or a
-        ``trial_text`` is missing or empty.
+        If a column is missing, a ``trial_id`` is missing or duplicated, a
+        ``trial_text`` is missing or empty, or the config has no
+        ``trial.prompt_files.screen``.
     """
-    # Use the default preset unless a config was given, then check the input.
+    # Use the default preset unless a config was given, then check the config
+    # names a screen prompt and check the input.
     resolved = config or load_default_preset()
     if not isinstance(resolved, MMAIConfig):
         raise TypeError("config must be an MMAIConfig instance or None.")
+    prompt_file = (resolved.trial.get("prompt_files") or {}).get("screen")
+    if not prompt_file:
+        raise ValueError(
+            "Config is missing trial.prompt_files.screen; the default preset "
+            "sets it to 'trials/screen.txt'."
+        )
     frame = _validate_trials(trials)
 
     # Build one prompt per trial: the screening question with the trial's text.
-    template = _load_prompt_template(resolved.trial["prompt_files"]["screen"])
+    template = _load_prompt_template(prompt_file)
     requests = {
         position: _build_messages(template, text)
         for position, text in enumerate(frame["trial_text"])
