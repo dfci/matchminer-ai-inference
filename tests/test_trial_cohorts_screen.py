@@ -224,16 +224,19 @@ def test_screen_cancer_treatment_trials_requires_screen_prompt_in_config(remove)
 
 
 def test_screen_cancer_treatment_trials_retries_invalid_answers(monkeypatch, caplog):
-    """Retry invalid, cut-off and failed answers; leave out trials that never pass."""
+    """Retry invalid answers; leave out failed requests and trials that never pass."""
     backend = _mock_backend(
         monkeypatch,
         {
             "Drug A": [YES],
             "Exercise": ["not json", NO],
-            "Unclear": [(NO, "length"), ("ERROR: timeout", "error"), (NO, "length")],
+            "Unclear": [(NO, "length")],
+            "Server down": [("ERROR: timeout", "error")],
         },
     )
-    trials = _trials(("T1", "Drug A"), ("T2", "Exercise"), ("T3", "Unclear"))
+    trials = _trials(
+        ("T1", "Drug A"), ("T2", "Exercise"), ("T3", "Unclear"), ("T4", "Server down")
+    )
 
     with caplog.at_level(logging.WARNING):
         result = screen_cancer_treatment_trials(trials, config=_remote_config())
@@ -242,9 +245,10 @@ def test_screen_cancer_treatment_trials_retries_invalid_answers(monkeypatch, cap
         "trial_id": ["T1", "T2"],
         "cancer_treatment_trial_pass": [True, False],
     }
-    assert "left out: ['T3']" in caplog.text
-    # Each round retries only the answers that failed, up to 3 attempts.
-    assert [len(prompts) for prompts, _ in backend.calls] == [3, 2, 1]
+    assert "left out: ['T3', 'T4']" in caplog.text
+    # Each round retries only the answers that failed validation, up to 3 attempts.
+    # A failed request (T4) has had the client's retries already and is not retried.
+    assert [len(prompts) for prompts, _ in backend.calls] == [4, 2, 1]
     retry = backend.calls[1][0][0].messages
     assert retry[0] == backend.calls[0][0][1].messages[0]
     assert retry[1] == {
@@ -258,7 +262,7 @@ def test_screen_cancer_treatment_trials_retries_invalid_answers(monkeypatch, cap
     # The last attempt still sends the original request plus one note.
     last = backend.calls[2][0][0].messages
     assert len(last) == 2
-    assert "Incomplete response: error" in last[1]["content"]
+    assert "Incomplete response: length" in last[1]["content"]
 
 
 def test_screen_cancer_treatment_trials_includes_debug_columns(monkeypatch):

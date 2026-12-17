@@ -123,7 +123,9 @@ def run_step(
 
     Requests go out in rounds: all first attempts, then the retries of the failed
     ones. A retry sends the original messages plus ``retry_note`` filled with the
-    error. Returns a result per request key and the backend's model metadata.
+    error. A failed request (finish reason ``"error"``) already had the remote
+    client's retries, so it is not retried. Returns a result per request key and
+    the backend's model metadata.
     """
     results: dict[Key, StepResult] = {}
     model_metadata: dict[str, Any] = {}
@@ -154,7 +156,7 @@ def run_step(
             try:
                 value = parse(answer, str(finish))
             except ValueError as exc:
-                if attempt < max_attempts:
+                if attempt < max_attempts and finish != "error":
                     note = {"role": "user", "content": retry_note.format(error=exc)}
                     retries.append((key, original, [*original, note], attempt + 1))
                 else:
