@@ -16,9 +16,12 @@ MODEL_TO_REASONING_PARSER: dict[str, str] = {
     "qwen/qwen3.5-35b-a3b": "qwen3",
     "openai/gpt-oss-20b": "openai_gptoss",
     "openai/gpt-oss-120b": "openai_gptoss",
+    "nvidia/nvidia-nemotron-3.5-super-vl-120b-a12b-nvfp4": "nemotron_v3",
+    "redhatai/nvidia-nemotron-3.5-super-vl-120b-a12b-fp8": "nemotron_v3",
 }
 
 _SUBSTRING_FALLBACKS: tuple[tuple[str, str], ...] = (
+    ("nemotron-3.5-super", "nemotron_v3"),
     ("gemma", "gemma4"),
     ("qwen", "qwen3"),
     ("gpt-oss", "openai_gptoss"),

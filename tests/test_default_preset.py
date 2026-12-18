@@ -6,29 +6,31 @@ def test_default_preset_matches_training_runtime_defaults():
     config = load_default_preset()
 
     assert config.local == {}
-    assert config.trial["local"]["model_name"] == "google/gemma-4-31B-it"
-    assert config.trial["local"]["engine"]["max_model_len"] == 30000
+    nemotron = "RedHatAI/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-FP8"
+    assert config.trial["local"]["model_name"] == nemotron
+    assert config.trial["local"]["engine"]["max_model_len"] == 100000
+    assert config.trial["local"]["engine"]["tensor_parallel_size"] == 2
     assert config.trial["local"]["generation"] == {
         "temperature": 1.0,
         "top_p": 0.95,
-        "top_k": 20,
+        "top_k": -1,
         "min_p": 0.0,
-        "presence_penalty": 1.5,
-        "max_tokens": 20000,
+        "presence_penalty": 0.0,
+        "max_tokens": 50000,
         "repetition_penalty": 1.0,
         "skip_special_tokens": False,
     }
 
     assert config.trial["remote"] == {
-        "model_name": "google/gemma-4-31B-it",
+        "model_name": nemotron,
         "request_params": {
-            "max_tokens": 20000,
+            "max_tokens": 50000,
             "temperature": 1.0,
             "top_p": 0.95,
-            "presence_penalty": 1.5,
+            "presence_penalty": 0.0,
         },
         "extra_body": {
-            "top_k": 20,
+            "top_k": -1,
             "min_p": 0.0,
             "repetition_penalty": 1.0,
             "skip_special_tokens": False,
