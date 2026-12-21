@@ -12,9 +12,6 @@ remote:
   retry_backoff_base: 1.0
 trial:
   reasoning_parser: auto
-  # Nemotron 3.5 Super (FP8 build, 2 H100-class GPUs) with NVIDIA's sampling, as in
-  # Ken Kehl's fork. On Blackwell GPUs, nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4
-  # runs on one GPU.
   local:
     model_name: RedHatAI/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-FP8
     engine:
