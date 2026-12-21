@@ -76,10 +76,6 @@ def parse_reasoning_output(
         parsed = parse_thinking_output(text)
         reasoning = parsed.get("thinking") or ""
         content = parsed.get("answer") or ""
-    elif parser_name == "openai_gptoss":
-        from vllm.entrypoints.openai.parser.harmony_utils import parse_chat_output
-
-        reasoning, content = parse_chat_output(text)
     else:
         from vllm.reasoning import ReasoningParserManager
 
