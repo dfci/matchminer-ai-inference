@@ -10,6 +10,7 @@ from matchminer_ai.config import MMAIConfig, config_snapshot
 from matchminer_ai.llm.backends import remote_enabled
 
 from .ctgov import trial_text_from_ctgov
+from .extract import extract_trial_cohorts
 from .screen import screen_cancer_treatment_trials
 
 if TYPE_CHECKING:
@@ -161,6 +162,7 @@ def summarize_trials(
 
 
 __all__ = [
+    "extract_trial_cohorts",
     "screen_cancer_treatment_trials",
     "summarize_trials",
     "trial_text_from_ctgov",
