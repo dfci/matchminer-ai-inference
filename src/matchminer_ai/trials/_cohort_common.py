@@ -1,8 +1,8 @@
 """Shared core of the trial cohort functions.
 
-Each cohort function sends one prompt per item and retries answers that fail a
-strict JSON contract; the contract and the retry loop live here so every function
-applies them the same way."""
+Each cohort function checks its trial input, loads its prompts from the config,
+sends one prompt per item and retries answers that fail a strict JSON contract;
+these steps live here so every function applies them the same way."""
 
 from __future__ import annotations
 
@@ -160,14 +160,17 @@ def run_step(
     runtime: dict[str, Any],
     retry_note: str,
     max_attempts: int = MAX_ATTEMPTS,
+    group: Callable[[Key], Hashable] | None = None,
 ) -> tuple[dict[Key, StepResult], dict[str, Any]]:
     """Send each request, retrying answers that ``parse`` rejects with ``ValueError``.
 
     Requests go out in rounds: all first attempts, then the retries of the failed
     ones. A retry sends the original messages plus ``retry_note`` filled with the
     error. A failed request (finish reason ``"error"``) already had the remote
-    client's retries, so it is not retried. Returns a result per request key and
-    the backend's model metadata.
+    client's retries, so it is not retried. With ``group``, once one request has
+    failed for good, the others in its group are not retried, since the group's
+    item is lost anyway. Returns a result per request key and the backend's model
+    metadata.
     """
     results: dict[Key, StepResult] = {}
     model_metadata: dict[str, Any] = {}
@@ -205,5 +208,16 @@ def run_step(
                     results[key] = StepResult(None, reasoning or "", str(exc), attempt)
                 continue
             results[key] = StepResult(value, reasoning or "", None, attempt)
-        pending = retries
+        lost = (
+            {group(k) for k, r in results.items() if r.value is None}
+            if group
+            else set()
+        )
+        pending = []
+        for retry in retries:
+            if group is not None and group(retry[0]) in lost:
+                error = "Not retried: another request in its group failed"
+                results[retry[0]] = StepResult(None, "", error, retry[3] - 1)
+            else:
+                pending.append(retry)
     return results, model_metadata

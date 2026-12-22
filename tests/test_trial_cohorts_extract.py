@@ -121,29 +121,38 @@ def test_extract_trial_cohorts_lightweight_integration(mock_cohort_backend):
 def test_extract_trial_cohorts_retries_and_leaves_out_failed_trials(
     mock_cohort_backend, caplog
 ):
-    """Retry invalid answers; leave out a trial whose list or any cohort never passes."""
+    """Retry invalid answers; leave out a trial whose list or any cohort never passes.
+
+    Once one of a trial's cohorts fails for good, its other cohorts aren't retried.
+    """
     backend = mock_cohort_backend(
         {
             _target("Arm A"): ["not json", _criteria("A criteria")],
             _target("Arm B"): [_criteria("B criteria")],
             _target("Arm C"): [_criteria("C criteria")],
             _target("Arm D"): [_criteria("placeholder")],
+            _target("Arm F"): [("ERROR: timeout", "error")],
+            _target("Arm G"): ["not json", _criteria("G criteria")],
             "Drug A": [_cohorts("Arm A", "Arm A"), _cohorts("Arm A", "Arm B")],
             "Drug B": [_cohorts("Arm C", "Arm D")],
             "Drug C": [(_cohorts("Arm E"), "length")],
+            "Drug D": [_cohorts("Arm F", "Arm G")],
         }
     )
-    trials = _trials(("T1", "Drug A"), ("T2", "Drug B"), ("T3", "Drug C"))
+    trials = _trials(
+        ("T1", "Drug A"), ("T2", "Drug B"), ("T3", "Drug C"), ("T4", "Drug D")
+    )
 
     with caplog.at_level(logging.WARNING):
         result = extract_trial_cohorts(trials, config=_remote_config())
 
     assert result.trial_cohort_id.tolist() == ["T1-0", "T1-1"]
     assert result.cohort_eligibility_criteria.tolist() == ["A criteria", "B criteria"]
-    assert "left out: ['T2', 'T3']" in caplog.text
-    # List rounds (3 trials, then 2 retries, then T3's last attempt), then criteria
-    # rounds (4 cohorts, then retries of Arm A and Arm D, then Arm D's last).
-    assert [len(prompts) for prompts, _ in backend.calls] == [3, 2, 1, 4, 2, 1]
+    assert "left out: ['T2', 'T3', 'T4']" in caplog.text
+    # List rounds (4 trials, then 2 retries, then T3's last attempt), then criteria
+    # rounds (6 cohorts, then retries of Arm A and Arm D, then Arm D's last). Arm G
+    # isn't retried: Arm F's failed request already lost T4.
+    assert [len(prompts) for prompts, _ in backend.calls] == [4, 2, 1, 6, 2, 1]
     list_retry = backend.calls[1][0][0].messages
     assert list_retry[0] == backend.calls[0][0][0].messages[0]
     assert list_retry[1] == {

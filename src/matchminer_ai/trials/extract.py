@@ -109,12 +109,8 @@ def extract_trial_cohorts(
     """
     List each trial's cohorts and extract each cohort's eligibility criteria.
 
-    A cohort is a part, phase, arm or group the trial enrolls. Each cohort's
-    criteria are complete and self-contained, copied word for word from the
-    trial text, including criteria it shares with other cohorts. Every cohort
-    gets its own row, even when two cohorts have the same criteria. Trials
-    without a valid answer for their list of cohorts or for any one cohort's
-    criteria are left out and named in a logged warning.
+    A cohort is a part, phase, arm or group the trial enrolls. Trials without a valid answer
+    are left out and named in a logged warning.
 
     Parameters
     ----------
@@ -206,7 +202,8 @@ def extract_trial_cohorts(
     }
 
     # Ask for each listed cohort's criteria: the trial's text, all of its cohort
-    # names, and the one cohort to extract. Invalid answers are asked again.
+    # names, and the one cohort to extract. Invalid answers are asked again, until
+    # one of the trial's cohorts fails for good, which loses the whole trial.
     criteria_requests = {}
     for position, cohort_names in names.items():
         cohort_list = "\n".join(f"- {name}" for name in cohort_names)
@@ -228,6 +225,7 @@ def extract_trial_cohorts(
         config=resolved,
         runtime=step_runtime(resolved, "trial_cohorts_criteria", CRITERIA_SCHEMA),
         retry_note=RETRY_NOTE_WITH_DOCUMENT,
+        group=lambda key: key[0],
     )
 
     # Keep a trial only if its list and every one of its cohorts got a valid
