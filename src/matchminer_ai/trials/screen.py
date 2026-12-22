@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import logging
-from importlib import resources
 from typing import Any
 
 import pandas as pd
@@ -15,8 +14,10 @@ from matchminer_ai.llm.backends import remote_enabled
 from ._cohort_common import (
     RETRY_NOTE_WITH_DOCUMENT,
     load_json_object,
+    load_prompt_template,
     run_step,
     step_runtime,
+    validate_trials,
 )
 
 logger = logging.getLogger(__name__)
@@ -31,42 +32,9 @@ JSON_SCHEMA: dict[str, Any] = {
 }
 
 
-def _load_prompt_template(filename: str) -> str:
-    """Load a prompt template, dropping only its final newline."""
-    prompt_path = resources.files("matchminer_ai.prompts").joinpath(filename)
-    return prompt_path.read_text(encoding="utf-8").removesuffix("\n")
-
-
 def _build_messages(template: str, trial_text: str) -> list[dict[str, str]]:
     """Fill the screen prompt once, so braces in the trial text stay literal."""
     return [{"role": "user", "content": template.format(trial_text=trial_text)}]
-
-
-def _validate_trials(trials: pd.DataFrame) -> pd.DataFrame:
-    """Check the input columns and values; return it with a 0-based index."""
-    required = {"trial_id", "trial_text"}
-    missing = required.difference(trials.columns)
-    if missing:
-        raise ValueError(
-            f"{FUNCTION_NAME} requires columns: {', '.join(sorted(required))}. "
-            f"Missing: {', '.join(sorted(missing))}."
-        )
-    frame = trials.reset_index(drop=True)
-    if frame["trial_id"].isna().any():
-        raise ValueError(f"{FUNCTION_NAME}: trial_id must not be missing.")
-    duplicated = frame.loc[frame["trial_id"].duplicated(), "trial_id"].unique().tolist()
-    if duplicated:
-        raise ValueError(f"{FUNCTION_NAME}: duplicate trial_id values: {duplicated}.")
-    blank = [
-        trial_id
-        for trial_id, text in zip(frame["trial_id"], frame["trial_text"], strict=True)
-        if not isinstance(text, str) or not text.strip()
-    ]
-    if blank:
-        raise ValueError(
-            f"{FUNCTION_NAME}: trial_text is missing or empty for {blank}."
-        )
-    return frame
 
 
 def parse_screen(text: str, finish_reason: str = "stop") -> str:
@@ -150,16 +118,10 @@ def screen_cancer_treatment_trials(
     resolved = config or load_default_preset()
     if not isinstance(resolved, MMAIConfig):
         raise TypeError("config must be an MMAIConfig instance or None.")
-    prompt_file = (resolved.trial.get("prompt_files") or {}).get("screen")
-    if not prompt_file:
-        raise ValueError(
-            "Config is missing trial.prompt_files.screen; the default preset "
-            "sets it to 'trials/screen.txt'."
-        )
-    frame = _validate_trials(trials)
+    template = load_prompt_template(resolved, "screen")
+    frame = validate_trials(trials, FUNCTION_NAME)
 
     # Build one prompt per trial: the screening question with the trial's text.
-    template = _load_prompt_template(prompt_file)
     requests = {
         position: _build_messages(template, text)
         for position, text in enumerate(frame["trial_text"])
