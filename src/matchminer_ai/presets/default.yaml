@@ -57,6 +57,7 @@ trial:
     screen: trials/screen.txt
     list: trials/list.txt
     criteria: trials/criteria.txt
+    split: trials/split.txt
   boilerplate_marker: Boilerplate exclusions
 patient:
   reasoning_parser: auto
