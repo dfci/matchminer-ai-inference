@@ -263,8 +263,8 @@ def split_eligibility_criteria(
             len(all_boilerplate),
             all_boilerplate,
         )
-    result = pd.DataFrame(rows, columns=COLUMNS)
-    logger.info("Split the criteria of %d cohorts.", len(result))
+    split_criteria = pd.DataFrame(rows, columns=COLUMNS)
+    logger.info("Split the criteria of %d cohorts.", len(split_criteria))
 
     # Optionally return the package version, config and model used.
     if return_metadata:
@@ -275,8 +275,8 @@ def split_eligibility_criteria(
         }
         if not remote_enabled(resolved) and model_metadata:
             metadata_payload["model_metadata"][FUNCTION_NAME] = model_metadata
-        return result, metadata_payload
-    return result
+        return split_criteria, metadata_payload
+    return split_criteria
 
 
 __all__ = ["split_eligibility_criteria"]
