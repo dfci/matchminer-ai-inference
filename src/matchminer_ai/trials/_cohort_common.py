@@ -1,8 +1,8 @@
 """Shared core of the trial cohort functions.
 
-Each cohort function sends one prompt per item and retries answers that fail a
-strict JSON contract; the contract and the retry loop live here so every function
-applies them the same way."""
+Each cohort function checks its trial input, loads its prompts from the config,
+sends one prompt per item and retries answers that fail a strict JSON contract;
+these steps live here so every function applies them the same way."""
 
 from __future__ import annotations
 
@@ -11,12 +11,15 @@ import re
 from collections.abc import Callable, Hashable
 from copy import deepcopy
 from dataclasses import dataclass
+from importlib import resources
 from typing import TYPE_CHECKING, Any, TypeVar
 
 from matchminer_ai.llm.backends import build_llm_runtime_config, get_llm_backend
 from matchminer_ai.llm.prompt_rendering import build_prompt_list
 
 if TYPE_CHECKING:
+    import pandas as pd
+
     from matchminer_ai.config import MMAIConfig
 
 
@@ -27,6 +30,45 @@ RETRY_NOTE_WITH_DOCUMENT = (
     "The preceding attempt failed validation: {error}. Return a complete replacement "
     "JSON object following the original instructions and the full document."
 )
+
+
+def load_prompt_template(config: MMAIConfig, step: str) -> str:
+    """Load the prompt named by ``trial.prompt_files.<step>``, dropping its final newline."""
+    filename = (config.trial.get("prompt_files") or {}).get(step)
+    if not filename:
+        raise ValueError(
+            f"Config is missing trial.prompt_files.{step}; the default preset "
+            f"sets it to 'trials/{step}.txt'."
+        )
+    prompt_path = resources.files("matchminer_ai.prompts").joinpath(filename)
+    return prompt_path.read_text(encoding="utf-8").removesuffix("\n")
+
+
+def validate_trials(trials: pd.DataFrame, function_name: str) -> pd.DataFrame:
+    """Check the ``trial_id``/``trial_text`` input; return it with a 0-based index."""
+    required = {"trial_id", "trial_text"}
+    missing = required.difference(trials.columns)
+    if missing:
+        raise ValueError(
+            f"{function_name} requires columns: {', '.join(sorted(required))}. "
+            f"Missing: {', '.join(sorted(missing))}."
+        )
+    frame = trials.reset_index(drop=True)
+    if frame["trial_id"].isna().any():
+        raise ValueError(f"{function_name}: trial_id must not be missing.")
+    duplicated = frame.loc[frame["trial_id"].duplicated(), "trial_id"].unique().tolist()
+    if duplicated:
+        raise ValueError(f"{function_name}: duplicate trial_id values: {duplicated}.")
+    blank = [
+        trial_id
+        for trial_id, text in zip(frame["trial_id"], frame["trial_text"], strict=True)
+        if not isinstance(text, str) or not text.strip()
+    ]
+    if blank:
+        raise ValueError(
+            f"{function_name}: trial_text is missing or empty for {blank}."
+        )
+    return frame
 
 
 def _unique_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
@@ -118,14 +160,17 @@ def run_step(
     runtime: dict[str, Any],
     retry_note: str,
     max_attempts: int = MAX_ATTEMPTS,
+    group: Callable[[Key], Hashable] | None = None,
 ) -> tuple[dict[Key, StepResult], dict[str, Any]]:
     """Send each request, retrying answers that ``parse`` rejects with ``ValueError``.
 
     Requests go out in rounds: all first attempts, then the retries of the failed
     ones. A retry sends the original messages plus ``retry_note`` filled with the
     error. A failed request (finish reason ``"error"``) already had the remote
-    client's retries, so it is not retried. Returns a result per request key and
-    the backend's model metadata.
+    client's retries, so it is not retried. With ``group``, once one request has
+    failed for good, the others in its group are not retried, since the group's
+    item is lost anyway. Returns a result per request key and the backend's model
+    metadata.
     """
     results: dict[Key, StepResult] = {}
     model_metadata: dict[str, Any] = {}
@@ -163,5 +208,16 @@ def run_step(
                     results[key] = StepResult(None, reasoning or "", str(exc), attempt)
                 continue
             results[key] = StepResult(value, reasoning or "", None, attempt)
-        pending = retries
+        lost = (
+            {group(k) for k, r in results.items() if r.value is None}
+            if group
+            else set()
+        )
+        pending = []
+        for retry in retries:
+            if group is not None and group(retry[0]) in lost:
+                error = "Not retried: another request in its group failed"
+                results[retry[0]] = StepResult(None, "", error, retry[3] - 1)
+            else:
+                pending.append(retry)
     return results, model_metadata

@@ -2,6 +2,7 @@ import pandas as pd
 import pytest
 
 from matchminer_ai.config import MMAIConfig
+from matchminer_ai.llm.backends import LLMGenerationResult
 from matchminer_ai.trials.postprocess import _strip_numerical_prefix
 
 
@@ -141,3 +142,57 @@ def expected_flattened_spaces(mock_summarized_data: pd.DataFrame) -> pd.DataFram
     for_embed["clinical_space_number"] = [0, 1, 2, 0]
 
     return for_embed.reset_index(drop=True)
+
+
+class _MockCohortBackend:
+    """LLM backend that answers by prompt text and records every call."""
+
+    def __init__(self, answers, model_metadata=None):
+        """Store answers as {text in the prompt: [answer, ...]}; the last repeats.
+
+        The first key found in a prompt's first message picks its answers. An
+        answer is a string, or an (answer, finish_reason) pair.
+        """
+        self.answers = {key: list(values) for key, values in answers.items()}
+        self.model_metadata = model_metadata or {}
+        self.calls = []
+
+    def _answer(self, prompt):
+        """Return the next answer, finish reason and reasoning for one prompt."""
+        messages = prompt.messages or [{"content": prompt.prompt_text}]
+        key = next(key for key in self.answers if key in messages[0]["content"])
+        queue = self.answers[key]
+        value = queue.pop(0) if len(queue) > 1 else queue[0]
+        answer, finish = value if isinstance(value, tuple) else (value, "stop")
+        return answer, finish, f"{key}, attempt {len(messages)}"
+
+    def generate_llm_outputs(self, *, prompt_list, llm_config, **kwargs):
+        """Record the call and answer every prompt."""
+        self.calls.append((prompt_list, llm_config))
+        answers = [self._answer(prompt) for prompt in prompt_list]
+        return LLMGenerationResult(
+            final_outputs=[answer for answer, _, _ in answers],
+            finish_reasons=[finish for _, finish, _ in answers],
+            reasoning_outputs=[reasoning for _, _, reasoning in answers],
+            raw_outputs=[],
+            model_metadata=dict(self.model_metadata),
+        )
+
+
+@pytest.fixture
+def mock_cohort_backend(monkeypatch):
+    """Route the trial cohort functions' LLM calls to a mock backend.
+
+    Returns a function that takes the answers (and optional model metadata),
+    installs the mock, and returns it.
+    """
+
+    def install(answers, model_metadata=None):
+        backend = _MockCohortBackend(answers, model_metadata)
+        monkeypatch.setattr(
+            "matchminer_ai.trials._cohort_common.get_llm_backend",
+            lambda config: backend,
+        )
+        return backend
+
+    return install

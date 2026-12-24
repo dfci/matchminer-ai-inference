@@ -7,7 +7,6 @@ import pandas as pd
 import pytest
 
 from matchminer_ai.config import load_default_preset
-from matchminer_ai.llm.backends import LLMGenerationResult
 from matchminer_ai.trials import screen_cancer_treatment_trials, trial_text_from_ctgov
 from matchminer_ai.trials._cohort_common import (
     load_json_object,
@@ -17,49 +16,6 @@ from matchminer_ai.trials.screen import JSON_SCHEMA, parse_screen
 
 YES = '{"cancer_treatment_trial": "yes"}'
 NO = '{"cancer_treatment_trial": "no"}'
-
-
-class _MockCohortBackend:
-    """LLM backend that answers by trial text and records every call."""
-
-    def __init__(self, answers, model_metadata=None):
-        """Store answers as {text in the prompt: [answer, ...]}; the last repeats.
-
-        An answer is a string, or an (answer, finish_reason) pair.
-        """
-        self.answers = {key: list(values) for key, values in answers.items()}
-        self.model_metadata = model_metadata or {}
-        self.calls = []
-
-    def _answer(self, prompt):
-        """Return the next answer, finish reason and reasoning for one prompt."""
-        messages = prompt.messages or [{"content": prompt.prompt_text}]
-        key = next(key for key in self.answers if key in messages[0]["content"])
-        queue = self.answers[key]
-        value = queue.pop(0) if len(queue) > 1 else queue[0]
-        answer, finish = value if isinstance(value, tuple) else (value, "stop")
-        return answer, finish, f"{key}, attempt {len(messages)}"
-
-    def generate_llm_outputs(self, *, prompt_list, llm_config, **kwargs):
-        """Record the call and answer every prompt."""
-        self.calls.append((prompt_list, llm_config))
-        answers = [self._answer(prompt) for prompt in prompt_list]
-        return LLMGenerationResult(
-            final_outputs=[answer for answer, _, _ in answers],
-            finish_reasons=[finish for _, finish, _ in answers],
-            reasoning_outputs=[reasoning for _, _, reasoning in answers],
-            raw_outputs=[],
-            model_metadata=dict(self.model_metadata),
-        )
-
-
-def _mock_backend(monkeypatch, answers, model_metadata=None):
-    """Route the cohort functions' LLM calls to a mock backend."""
-    backend = _MockCohortBackend(answers, model_metadata)
-    monkeypatch.setattr(
-        "matchminer_ai.trials._cohort_common.get_llm_backend", lambda config: backend
-    )
-    return backend
 
 
 def _remote_config():
@@ -171,9 +127,9 @@ def test_step_runtime_adds_the_schema_for_remote_only():
     assert "response_format" not in config.trial["remote"]["request_params"]
 
 
-def test_screen_cancer_treatment_trials_lightweight_integration(monkeypatch):
+def test_screen_cancer_treatment_trials_lightweight_integration(mock_cohort_backend):
     """Screen trials end to end with a mocked backend, in input order."""
-    backend = _mock_backend(monkeypatch, {"Drug A": [YES], "Exercise": [NO]})
+    backend = mock_cohort_backend({"Drug A": [YES], "Exercise": [NO]})
     trials = pd.DataFrame(
         {"trial_id": [101, 7], "trial_text": ["Drug A for {x} cancer", "Exercise"]},
         index=[5, 9],
@@ -196,9 +152,11 @@ def test_screen_cancer_treatment_trials_lightweight_integration(monkeypatch):
     assert response_format["json_schema"]["schema"] == JSON_SCHEMA
 
 
-def test_screen_cancer_treatment_trials_reads_prompt_from_config(monkeypatch, tmp_path):
+def test_screen_cancer_treatment_trials_reads_prompt_from_config(
+    mock_cohort_backend, tmp_path
+):
     """Use the screen prompt named in the config's trial prompt_files."""
-    backend = _mock_backend(monkeypatch, {"Drug A": [YES]})
+    backend = mock_cohort_backend({"Drug A": [YES]})
     prompt = tmp_path / "screen.txt"
     prompt.write_text('Custom prompt. {{"a": 1}}\n{trial_text}\n', encoding="utf-8")
     config = _remote_config()
@@ -223,10 +181,11 @@ def test_screen_cancer_treatment_trials_requires_screen_prompt_in_config(remove)
         screen_cancer_treatment_trials(_trials((1, "Drug A")), config=config)
 
 
-def test_screen_cancer_treatment_trials_retries_invalid_answers(monkeypatch, caplog):
+def test_screen_cancer_treatment_trials_retries_invalid_answers(
+    mock_cohort_backend, caplog
+):
     """Retry invalid answers; leave out failed requests and trials that never pass."""
-    backend = _mock_backend(
-        monkeypatch,
+    backend = mock_cohort_backend(
         {
             "Drug A": [YES],
             "Exercise": ["not json", NO],
@@ -265,16 +224,16 @@ def test_screen_cancer_treatment_trials_retries_invalid_answers(monkeypatch, cap
     assert "Incomplete response: length" in last[1]["content"]
 
 
-def test_screen_cancer_treatment_trials_includes_debug_columns(monkeypatch):
+def test_screen_cancer_treatment_trials_includes_debug_columns(mock_cohort_backend):
     """Debug mode adds the reasoning of each trial's accepted answer."""
     answers = {"Drug A": [YES], "Exercise": ["not json", NO]}
     trials = _trials(("T1", "Drug A"), ("T2", "Exercise"))
     config = _remote_config()
 
-    _mock_backend(monkeypatch, answers)
+    mock_cohort_backend(answers)
     default = screen_cancer_treatment_trials(trials, config=config)
     config.debug_mode = True
-    _mock_backend(monkeypatch, answers)
+    mock_cohort_backend(answers)
     debug = screen_cancer_treatment_trials(trials, config=config)
 
     assert "cancer_treatment_trial_reasoning_text" not in default.columns
@@ -284,10 +243,12 @@ def test_screen_cancer_treatment_trials_includes_debug_columns(monkeypatch):
     ]
 
 
-def test_screen_cancer_treatment_trials_metadata_omits_remote_model(monkeypatch):
+def test_screen_cancer_treatment_trials_metadata_omits_remote_model(
+    mock_cohort_backend, monkeypatch
+):
     """Report model metadata for local runs only, keyed by the function name."""
     model = {"model_name": "m", "model_sha": "abc"}
-    _mock_backend(monkeypatch, {"Drug A": [YES]}, model_metadata=model)
+    mock_cohort_backend({"Drug A": [YES]}, model_metadata=model)
     monkeypatch.setattr(
         "matchminer_ai.llm.prompt_rendering.build_chat_prompts",
         lambda messages_list, **kwargs: [m[-1]["content"] for m in messages_list],
@@ -317,10 +278,10 @@ def test_screen_cancer_treatment_trials_metadata_omits_remote_model(monkeypatch)
     ],
 )
 def test_screen_cancer_treatment_trials_validates_its_input(
-    monkeypatch, trials, message
+    mock_cohort_backend, trials, message
 ):
     """Reject bad input before any request is sent."""
-    backend = _mock_backend(monkeypatch, {})
+    backend = mock_cohort_backend({})
 
     with pytest.raises(ValueError, match=message):
         screen_cancer_treatment_trials(trials, config=_remote_config())

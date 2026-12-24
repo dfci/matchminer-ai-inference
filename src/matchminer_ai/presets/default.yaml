@@ -55,6 +55,8 @@ trial:
     primer: trial.user.primer.txt
     question: trial.user.question.txt
     screen: trials/screen.txt
+    list: trials/list.txt
+    criteria: trials/criteria.txt
   boilerplate_marker: Boilerplate exclusions
 patient:
   reasoning_parser: auto
