@@ -12,6 +12,7 @@ from matchminer_ai.llm.backends import remote_enabled
 from .ctgov import trial_text_from_ctgov
 from .extract import extract_trial_cohorts
 from .screen import screen_cancer_treatment_trials
+from .split import split_eligibility_criteria
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -164,6 +165,7 @@ def summarize_trials(
 __all__ = [
     "extract_trial_cohorts",
     "screen_cancer_treatment_trials",
+    "split_eligibility_criteria",
     "summarize_trials",
     "trial_text_from_ctgov",
 ]
