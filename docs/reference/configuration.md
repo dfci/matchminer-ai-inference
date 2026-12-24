@@ -144,8 +144,8 @@ keyword arguments. vLLM validates those keys when the engine/request is created.
 
 Prompt template filenames loaded from `matchminer_ai.prompts`.
 `primer` and `question` are used by `summarize_trials`, `screen` by
-`screen_cancer_treatment_trials`, and `list` and `criteria` by
-`extract_trial_cohorts`.
+`screen_cancer_treatment_trials`, `list` and `criteria` by
+`extract_trial_cohorts`, and `split` by `split_eligibility_criteria`.
 
 ### `trial.reasoning_parser`
 
