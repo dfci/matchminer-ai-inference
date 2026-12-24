@@ -170,6 +170,14 @@ class LocalBackend:
             str(model_name),
             str(llm_config.get("reasoning_parser", "auto")),
         )
+        if parser_name == "openai_gptoss":
+            # vLLM 0.29 removed the offline parser for gpt-oss's harmony format.
+            # A vLLM server still parses it, so check before loading the model.
+            raise ValueError(
+                f"{model_name} runs in remote mode only: start a vLLM server for "
+                "it and set remote.enabled. Local mode can't parse gpt-oss output "
+                "on vLLM 0.29 or later."
+            )
 
         model_metadata = get_model_metadata(
             model_name,

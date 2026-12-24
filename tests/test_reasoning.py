@@ -21,6 +21,17 @@ def test_resolve_reasoning_parser_auto_uses_known_model_mapping():
     assert resolve_reasoning_parser("openai/gpt-oss-120b", "auto") == "openai_gptoss"
 
 
+@pytest.mark.parametrize(
+    "model_name",
+    [
+        "RedHatAI/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-FP8",
+        "nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4",
+    ],
+)
+def test_resolve_reasoning_parser_auto_for_nemotron(model_name):
+    assert resolve_reasoning_parser(model_name, "auto") == "nemotron_v3"
+
+
 def test_resolve_reasoning_parser_allows_explicit_override():
     assert resolve_reasoning_parser("unknown/model", "qwen3") == "qwen3"
 

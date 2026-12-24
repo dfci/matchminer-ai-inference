@@ -7,7 +7,7 @@ import os
 import subprocess
 import time
 from dataclasses import dataclass
-from typing import Any, Sequence
+from typing import Any, Mapping, Sequence
 from urllib import error, request
 from urllib.parse import urlparse
 
@@ -102,6 +102,33 @@ def _host_and_port(base_url: str) -> tuple[str, int]:
     return host, port
 
 
+# Optional local engine keys sent to ``vllm serve`` as its own flags (the default
+# preset's Nemotron settings). A true boolean is ``--flag`` and a false one ``--no-flag``.
+_SERVER_ENGINE_FLAGS = (
+    "trust_remote_code",
+    "language_model_only",
+    "enable_prefix_caching",
+    "mamba_backend",
+    "mamba_ssm_cache_dtype",
+    "enable_mamba_cache_stochastic_rounding",
+    "mamba_cache_philox_rounds",
+    "mamba_cache_mode",
+)
+
+
+def _engine_flags(local_config: Mapping[str, Any]) -> list[str]:
+    """Return the ``_SERVER_ENGINE_FLAGS`` set in a local engine config as CLI flags."""
+    flags: list[str] = []
+    for key in _SERVER_ENGINE_FLAGS:
+        if key in local_config:
+            value, flag = local_config[key], key.replace("_", "-")
+            if isinstance(value, bool):
+                flags.append(f"--{flag}" if value else f"--no-{flag}")
+            else:
+                flags.extend([f"--{flag}", str(value)])
+    return flags
+
+
 def build_vllm_server_command(
     *,
     config: MMAIConfig | None = None,
@@ -114,8 +141,8 @@ def build_vllm_server_command(
 
     The helper loads the task's local model and exposes the task's remote model
     name as the OpenAI-compatible endpoint model. The helper maps only the
-    known local engine fields needed by the default
-    config. Additional server-only CLI flags, such as speculative decoding
+    known local engine fields needed by the default config, including the
+    Nemotron engine settings in ``_SERVER_ENGINE_FLAGS``. Additional server-only CLI flags, such as speculative decoding
     options, should be supplied explicitly with ``extra_args``.
     """
     resolved_config = config or load_default_preset()
@@ -143,6 +170,7 @@ def build_vllm_server_command(
         str(local_config["tensor_parallel_size"]),
         "--gpu-memory-utilization",
         str(local_config["gpu_memory_utilization"]),
+        *_engine_flags(local_config),
     ]
     reasoning_parser = resolve_reasoning_parser(
         model_name,

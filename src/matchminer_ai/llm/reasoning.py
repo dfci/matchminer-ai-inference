@@ -16,9 +16,12 @@ MODEL_TO_REASONING_PARSER: dict[str, str] = {
     "qwen/qwen3.5-35b-a3b": "qwen3",
     "openai/gpt-oss-20b": "openai_gptoss",
     "openai/gpt-oss-120b": "openai_gptoss",
+    "nvidia/nvidia-nemotron-3.5-super-vl-120b-a12b-nvfp4": "nemotron_v3",
+    "redhatai/nvidia-nemotron-3.5-super-vl-120b-a12b-fp8": "nemotron_v3",
 }
 
 _SUBSTRING_FALLBACKS: tuple[tuple[str, str], ...] = (
+    ("nemotron-3.5-super", "nemotron_v3"),
     ("gemma", "gemma4"),
     ("qwen", "qwen3"),
     ("gpt-oss", "openai_gptoss"),
@@ -73,10 +76,6 @@ def parse_reasoning_output(
         parsed = parse_thinking_output(text)
         reasoning = parsed.get("thinking") or ""
         content = parsed.get("answer") or ""
-    elif parser_name == "openai_gptoss":
-        from vllm.entrypoints.openai.parser.harmony_utils import parse_chat_output
-
-        reasoning, content = parse_chat_output(text)
     else:
         from vllm.reasoning import ReasoningParserManager
 

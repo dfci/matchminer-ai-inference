@@ -128,6 +128,31 @@ def test_build_vllm_server_command_selects_server_url_and_allows_extra_args():
     assert command.command[command.command.index("--max-model-len") + 1] == "10000"
 
 
+def test_build_vllm_server_command_passes_nemotron_engine_settings():
+    """Send the default preset's Nemotron engine settings as vLLM flags."""
+    config = _config()
+    config.trial["local"]["engine"].update(
+        {
+            "trust_remote_code": True,
+            "enable_prefix_caching": False,
+            "mamba_ssm_cache_dtype": "float16",
+            "mamba_cache_philox_rounds": 5,
+        }
+    )
+
+    command = build_vllm_server_command(config=config, task="trial").command
+
+    start = command.index("0.8") + 1
+    assert command[start : command.index("--reasoning-parser")] == [
+        "--trust-remote-code",
+        "--no-enable-prefix-caching",
+        "--mamba-ssm-cache-dtype",
+        "float16",
+        "--mamba-cache-philox-rounds",
+        "5",
+    ]
+
+
 def test_build_vllm_server_command_uses_served_model_alias():
     """Allow vLLM to load one model ID and expose a separate endpoint name."""
     config = _config()

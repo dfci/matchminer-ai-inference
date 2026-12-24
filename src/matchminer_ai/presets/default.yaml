@@ -13,32 +13,39 @@ remote:
 trial:
   reasoning_parser: auto
   local:
-    model_name: google/gemma-4-31B-it
+    model_name: RedHatAI/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-FP8
     engine:
-      max_model_len: 30000
-      tensor_parallel_size: 1
+      max_model_len: 100000
+      tensor_parallel_size: 2
       gpu_memory_utilization: 0.9
       language_model_only: true
+      trust_remote_code: true
+      enable_prefix_caching: true
+      mamba_backend: flashinfer
+      mamba_ssm_cache_dtype: float16
+      enable_mamba_cache_stochastic_rounding: true
+      mamba_cache_philox_rounds: 5
+      mamba_cache_mode: align
     chat_template_kwargs:
       enable_thinking: true
     generation:
       temperature: 1.0
       top_p: 0.95
-      top_k: 20
+      top_k: -1
       min_p: 0.0
-      presence_penalty: 1.5
-      max_tokens: 20000
+      presence_penalty: 0.0
+      max_tokens: 50000
       repetition_penalty: 1.0
       skip_special_tokens: false
   remote:
-    model_name: google/gemma-4-31B-it
+    model_name: RedHatAI/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-FP8
     request_params:
-      max_tokens: 20000
+      max_tokens: 50000
       temperature: 1.0
       top_p: 0.95
-      presence_penalty: 1.5
+      presence_penalty: 0.0
     extra_body:
-      top_k: 20
+      top_k: -1
       min_p: 0.0
       repetition_penalty: 1.0
       skip_special_tokens: false

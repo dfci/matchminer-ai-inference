@@ -1,5 +1,6 @@
 from unittest.mock import MagicMock
 import pandas as pd
+import pytest
 
 from matchminer_ai import __version__
 from matchminer_ai.config import MMAIConfig
@@ -298,6 +299,25 @@ def test_flatten_trial_to_spaces_uses_final_output_and_line_boilerplate():
     ]
     assert result["boilerplate_text"].tolist() == [boilerplate]
     assert result["clinical_space_number"].tolist() == [0]
+
+
+def test_local_backend_rejects_gpt_oss_before_loading(monkeypatch, default_config):
+    """gpt-oss runs in remote mode only, so local mode stops before loading it."""
+    mock_vllm = MagicMock()
+    monkeypatch.setitem(__import__("sys").modules, "vllm", mock_vllm)
+    default_config.trial["local"]["model_name"] = "openai/gpt-oss-120b"
+    llm_config = build_llm_runtime_config(
+        "trial",
+        default_config.trial,
+        config=default_config,
+    )
+
+    with pytest.raises(ValueError, match="remote mode only"):
+        LocalBackend().generate_llm_outputs(
+            prompt_list=[Prompt(row_idx=0, prompt_text="p1", max_tokens=10)],
+            llm_config=llm_config,
+        )
+    mock_vllm.LLM.assert_not_called()
 
 
 def test_local_backend_generate_llm_outputs(monkeypatch, default_config):
